@@ -1,0 +1,47 @@
+{
+  "name": "talent-micro-project",
+  "version": "1.0.0",
+  "description": "Consultant payout calculation service - bulk import, TDS calculation, bank transfer output generation at scale (15L+ consultants)",
+  "main": "src/index.js",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "cross-env NODE_ENV=development nodemon src/index.js",
+    "migration:create": "sequelize migration:create --config src/db/config.js --migrations-path src/db/migrations --name",
+    "db:migrate": "sequelize db:migrate --config src/db/config.js --migrations-path src/db/migrations",
+    "db:migrate:undo": "sequelize db:migrate:undo --config src/db/config.js --migrations-path src/db/migrations",
+    "db:migrate:undo:all": "sequelize db:migrate:undo:all --config src/db/config.js --migrations-path src/db/migrations",
+    "seed:create": "sequelize seed:create --config src/db/config.js --seeders-path src/db/seeders --name",
+    "db:seed": "sequelize db:seed:all --config src/db/config.js --seeders-path src/db/seeders",
+    "db:seed:undo": "sequelize db:seed:undo:all --config src/db/config.js --seeders-path src/db/seeders",
+    "generate:consultants": "node scripts/generateConsultants.js",
+    "generate:transactions": "node scripts/generateTransactions.js"
+  },
+  "dependencies": {
+    "compression": "^1.8.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
+    "express": "^4.19.2",
+    "express-rate-limit": "^8.5.2",
+    "helmet": "^7.1.0",
+    "hpp": "^0.2.3",
+    "http-status": "^1.7.4",
+    "joi": "^17.13.1",
+    "multer": "^2.2.0",
+    "mysql2": "^3.11.0",
+    "sequelize": "^6.37.3",
+    "swagger-jsdoc": "^6.3.0",
+    "swagger-ui-express": "^5.0.1",
+    "winston": "^3.13.0",
+    "xss-clean": "^0.1.4"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "nodemon": "^3.1.4",
+    "sequelize-cli": "^6.6.2"
+  }
+}

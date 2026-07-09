@@ -1,0 +1,111 @@
+{
+  "info": {
+    "name": "Talent Micro Project - Consultant Payout API",
+    "description": "Bulk-import consultants and work-hour transactions, then calculate TDS-adjusted payouts. See FLOW.md and README.md in the repo for the full design.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "appBaseUrl", "value": "http://localhost:4000" },
+    { "key": "baseUrl", "value": "http://localhost:4000/v1" },
+    { "key": "batchName", "value": "POSTMAN_TEST_BATCH" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{appBaseUrl}}/health", "host": ["{{appBaseUrl}}"], "path": ["health"] }
+      }
+    },
+    {
+      "name": "Consultants",
+      "item": [
+        {
+          "name": "Import Consultants (bulk, all-or-nothing)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": [], "description": ".xlsx - see sample-data/smoke-consultants-clean.xlsx for the expected columns" },
+                { "key": "batchName", "value": "{{batchName}}_CONSULTANTS", "type": "text" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/consultants/import", "host": ["{{baseUrl}}"], "path": ["consultants", "import"] },
+            "description": "Columns: consultantId, firstName, lastName, email, countryCode, mobileNumber, bankAccountNumber, bankName, country, payTransferType (IBAN/SWIFT/IFSC/CHEQUE), transferCode, bankTypeCode, tdsTypeCode (STANDARD/SENIOR_CITIZEN/NRI/NIL), statusCode (ACTIVE/INACTIVE/SUSPENDED/TERMINATED)."
+          }
+        },
+        {
+          "name": "Inactivate Consultants (bulk)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": [], "description": ".xlsx with a single consultantId column - see sample-data/smoke-inactivate.xlsx" },
+                { "key": "batchName", "value": "{{batchName}}_INACTIVATE", "type": "text" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/consultants/inactivate", "host": ["{{baseUrl}}"], "path": ["consultants", "inactivate"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Import Transactions (bulk, all-or-nothing)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": [], "description": ".xlsx - see sample-data/smoke-transactions-clean.xlsx" },
+                { "key": "batchName", "value": "{{batchName}}_TRANSACTIONS", "type": "text", "description": "Free-form label for this transaction import - independent of any consultant batchName. Each consultantId inside the file must already exist in the consultants table (imported previously, in any batch)." }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/transactions/import", "host": ["{{baseUrl}}"], "path": ["transactions", "import"] },
+            "description": "Columns: consultantId, hoursWorked, payRatePerHour, shiftCode (SHIFT_1/2/3), startDate (YYYY-MM-DD), endDate (YYYY-MM-DD). Rejected if any date range overlaps another row in this file or an already-committed transaction for the same consultant."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payroll",
+      "item": [
+        {
+          "name": "Calculate Payroll for a Batch",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batchName\": \"{{batchName}}_TRANSACTIONS\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/payroll/calculate", "host": ["{{baseUrl}}"], "path": ["payroll", "calculate"] },
+            "description": "batchName here is the TRANSACTION batch name (from /transactions/import), not the consultant one. Idempotent - safe to re-run."
+          }
+        },
+        {
+          "name": "Get Payroll Output (paginated)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/payroll/output/{{batchName}}_TRANSACTIONS?page=1&limit=100",
+              "host": ["{{baseUrl}}"],
+              "path": ["payroll", "output", "{{batchName}}_TRANSACTIONS"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "100" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

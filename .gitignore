@@ -1,0 +1,8 @@
+node_modules/
+.env
+uploads/*
+!uploads/.gitkeep
+sample-data/*.xlsx
+logs/
+*.log
+*.zip
